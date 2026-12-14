@@ -1,22 +1,19 @@
 package service
 
-type RegisterInput struct {
-	email    string
-	username string
-	password string
-}
+import (
+	"Server/internal/types"
+	"Server/internal/validator"
+)
 
-type LoginInput struct {
-	email    string
-	password string
-}
-
-func Register(input RegisterInput) error {
-	// const cadastradoValidado = authValidator
+func Register(input types.RegisterInput) error {
+	err := validator.ValidarCadastro(input)
+	if err != nil {
+		return err
+	}
 	return nil
 }
 
-func Login(input LoginInput) error {
+func Login(input types.LoginInput) error {
 	return nil
 }
 

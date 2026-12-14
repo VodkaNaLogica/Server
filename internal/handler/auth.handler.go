@@ -2,13 +2,14 @@ package handler
 
 import (
 	"Server/internal/service"
+	"Server/internal/types"
 	"encoding/json"
 	"errors"
 	"net/http"
 )
 
 func Register(w http.ResponseWriter, r *http.Request) {
-	var input service.RegisterInput
+	var input types.RegisterInput
 
 	err := json.NewDecoder(r.Body).Decode(&input)
 	if err != nil {
@@ -49,7 +50,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 }
 
 func Login(w http.ResponseWriter, r *http.Request) {
-	var input service.LoginInput
+	var input types.LoginInput
 
 	err := json.NewDecoder(r.Body).Decode(&input)
 	if err != nil {
