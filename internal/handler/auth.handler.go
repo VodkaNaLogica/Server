@@ -1,0 +1,70 @@
+package handler
+
+import (
+	"Server/internal/service"
+	"encoding/json"
+	"errors"
+	"net/http"
+)
+
+func Register(w http.ResponseWriter, r *http.Request) {
+	var input service.RegisterInput
+
+	err := json.NewDecoder(r.Body).Decode(&input)
+	if err != nil {
+		http.Error(w, "JSON inválido", http.StatusBadRequest)
+		return
+	}
+
+	err = service.Register(input)
+	if err != nil {
+		switch {
+		case errors.Is(err, service.ErrUserNotFound):
+			http.Error(w, "Usuario não encontrado", http.StatusNotFound)
+
+		case errors.Is(err, service.ErrEmailAlreadyExists):
+			http.Error(w, "Email já cadastrado", http.StatusConflict)
+
+		case errors.Is(err, service.ErrUsernameAlreadyExists):
+			http.Error(w, "Username já cadastrado", http.StatusConflict)
+
+		case errors.Is(err, service.ErrInvalidEmail):
+			http.Error(w, "Formato de email não suportado ou inválido", http.StatusBadRequest)
+
+		case errors.Is(err, service.ErrInvalidUsername):
+			http.Error(w, "Formato de username inválido", http.StatusBadRequest)
+
+		case errors.Is(err, service.ErrInvalidPassword):
+			http.Error(w, "Formato de senha inválido", http.StatusBadRequest)
+
+		case errors.Is(err, service.InternalError):
+			http.Error(w, "Erro interno", http.StatusInternalServerError)
+
+		}
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
+	w.Write([]byte("Cadastro realizado com sucesso"))
+}
+
+func Login(w http.ResponseWriter, r *http.Request) {
+	var input service.LoginInput
+
+	err := json.NewDecoder(r.Body).Decode(&input)
+	if err != nil {
+		http.Error(w, "JSON inválido", http.StatusBadRequest)
+		return
+	}
+
+	err = service.Login(input)
+	if err != nil {
+
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
+	w.Write([]byte("Cadastro realizado com sucesso"))
+}
+
+// func TokenLogin(w http.ResponseWriter, r *http.Request) {}
