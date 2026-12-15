@@ -40,10 +40,11 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, validator.ErrInvalidPassword):
 			http.Error(w, "Formato de senha inválido", http.StatusBadRequest)
 
-		case errors.Is(err, service.InternalError):
+		default:
 			http.Error(w, "Erro interno", http.StatusInternalServerError)
 
 		}
+
 		return
 	}
 

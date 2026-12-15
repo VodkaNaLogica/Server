@@ -6,7 +6,7 @@ import (
 )
 
 func Register(input types.RegisterInput) error {
-	err := validator.ValidarCadastro(input)
+	input, err := validator.ValidarCadastro(input)
 	if err != nil {
 		return err
 	}
