@@ -1,9 +1,25 @@
 package validator
 
-import "Server/internal/types"
+import (
+	"Server/internal/types"
+	"regexp"
+	"strings"
+)
 
-func validarEmail(email string) error {
-	return nil
+func validarEmail(email string) bool {
+	CleanEmail := strings.ToLower(strings.TrimSpace(email))
+
+	EmailCheck, err := regexp.Compile(`^[0-9]$`)
+	if err != nil {
+		return false
+	}
+
+	verify := EmailCheck.MatchString(CleanEmail)
+	if !verify {
+		return false
+	}
+
+	return true
 }
 
 func validarUsername(username string) error {
@@ -15,6 +31,10 @@ func validarSenha() error {
 }
 
 func ValidarCadastro(input types.RegisterInput) error {
+	if emailChecked := validarEmail(input.Email); !emailChecked {
+		return ErrInvalidEmail
+	}
+
 	return nil
 }
 

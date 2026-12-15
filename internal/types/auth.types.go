@@ -1,12 +1,12 @@
 package types
 
 type RegisterInput struct {
-	email    string
-	username string
-	password string
+	Email    string
+	Username string
+	Password string
 }
 
 type LoginInput struct {
-	email    string
-	password string
+	Email    string
+	Password string
 }

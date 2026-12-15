@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"Server/internal/repository"
 	"Server/internal/service"
 	"Server/internal/types"
+	"Server/internal/validator"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -20,22 +22,22 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	err = service.Register(input)
 	if err != nil {
 		switch {
-		case errors.Is(err, service.ErrUserNotFound):
+		case errors.Is(err, repository.ErrUserNotFound):
 			http.Error(w, "Usuario não encontrado", http.StatusNotFound)
 
-		case errors.Is(err, service.ErrEmailAlreadyExists):
+		case errors.Is(err, repository.ErrEmailAlreadyExists):
 			http.Error(w, "Email já cadastrado", http.StatusConflict)
 
-		case errors.Is(err, service.ErrUsernameAlreadyExists):
+		case errors.Is(err, repository.ErrUsernameAlreadyExists):
 			http.Error(w, "Username já cadastrado", http.StatusConflict)
 
-		case errors.Is(err, service.ErrInvalidEmail):
+		case errors.Is(err, validator.ErrInvalidEmail):
 			http.Error(w, "Formato de email não suportado ou inválido", http.StatusBadRequest)
 
-		case errors.Is(err, service.ErrInvalidUsername):
+		case errors.Is(err, validator.ErrInvalidUsername):
 			http.Error(w, "Formato de username inválido", http.StatusBadRequest)
 
-		case errors.Is(err, service.ErrInvalidPassword):
+		case errors.Is(err, validator.ErrInvalidPassword):
 			http.Error(w, "Formato de senha inválido", http.StatusBadRequest)
 
 		case errors.Is(err, service.InternalError):
