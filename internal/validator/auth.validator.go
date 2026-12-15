@@ -6,47 +6,62 @@ import (
 	"strings"
 )
 
-func validarEmail(email string) (bool, error) {
+func validarEmail(email string) (string, bool, error) {
 	CleanEmail := strings.ToLower(strings.TrimSpace(email))
 
+	EmailCheck, err := regexp.Compile(`^[a-z]+$`)
+	if err != nil {
+		return "", false, err
+	}
+
+	return CleanEmail, EmailCheck.MatchString(CleanEmail), nil
+}
+
+func validarUsername(username string) (string, bool, error) {
+	CleanUsername := strings.TrimSpace(username)
+
+	EmailCheck, err := regexp.Compile(`^[a-z]+$`)
+	if err != nil {
+		return "", false, err
+	}
+
+	return CleanUsername, EmailCheck.MatchString(CleanUsername), nil
+}
+
+func validarSenha(senha string) (bool, error) {
 	EmailCheck, err := regexp.Compile(`^[a-z]+$`)
 	if err != nil {
 		return false, err
 	}
 
-	return EmailCheck.MatchString(CleanEmail), nil
-}
-
-func validarUsername(username string) (bool, error) {
-	return true, nil
-}
-
-func validarSenha(senha string) (bool, error) {
-	return true, nil
+	return EmailCheck.MatchString(senha), nil
 }
 
 func ValidarCadastro(input types.RegisterInput) (types.RegisterInput, error) {
-	if emailChecked, err := validarEmail(input.Email); err != nil {
+	CleanEmail, EmailChecked, err := validarEmail(input.Email)
+	if err != nil {
 		return types.RegisterInput{}, err
-	} else if !emailChecked {
+	} else if !EmailChecked {
 		return types.RegisterInput{}, ErrInvalidEmail
 	}
 
-	if usernameChecked, err := validarUsername(input.Username); err != nil {
+	CleanUsername, UsernameChecked, err := validarUsername(input.Username)
+	if err != nil {
 		return types.RegisterInput{}, err
-	} else if !usernameChecked {
+	} else if !UsernameChecked {
 		return types.RegisterInput{}, ErrInvalidUsername
 	}
 
-	if passwordChecked, err := validarSenha(input.Password); err != nil {
+	PasswordChecked, err := validarSenha(input.Password)
+	if err != nil {
 		return types.RegisterInput{}, err
-	} else if !passwordChecked {
+	} else if !PasswordChecked {
 		return types.RegisterInput{}, ErrInvalidPassword
 	}
 
 	return types.RegisterInput{
-		Email:    strings.ToLower(strings.TrimSpace(input.Email)),
-		Username: strings.TrimSpace(input.Username),
+		Email:    CleanEmail,
+		Username: CleanUsername,
 		Password: input.Password,
 	}, nil
 }
