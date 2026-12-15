@@ -2,46 +2,60 @@ package validator
 
 import (
 	"Server/internal/types"
-	"regexp"
 	"strings"
+	"net/mail"
+	"net"
+	"regexp"
 )
 
-func validarEmail(email string) (string, bool, error) {
+func validarEmail(email string) (string, error) {
 	CleanEmail := strings.ToLower(strings.TrimSpace(email))
 
-	EmailCheck, err := regexp.Compile(`^[a-z]+$`)
-	if err != nil {
-		return "", false, err
+	if len(email) < 5 || len(email) > 254 {
+		return "", ErrInvalidEmail
 	}
 
-	return CleanEmail, EmailCheck.MatchString(CleanEmail), nil
+	addr, err := mail.ParseAddress(CleanEmail)
+	if err != nil || addr.Address != CleanEmail {
+		return "", ErrInvalidEmail
+	}
+
+	parts := strings.Split(CleanEmail, "@")
+	dominio := parts[1]
+
+	if !strings.Contains(CleanEmail, ".") {
+		return "", ErrInvalidEmail 
+	}
+
+	mxRecords, err := net.LookupMX(dominio)
+	if err != nil || len(mxRecords) == 0 {
+		return "", ErrInvalidEmail
+	}
+
+	return CleanEmail, nil
 }
 
 func validarUsername(username string) (string, bool, error) {
-	CleanUsername := strings.TrimSpace(username)
+	CleanUsername := strings.ToLower(strings.TrimSpace(username))
 
-	EmailCheck, err := regexp.Compile(`^[a-z]+$`)
+	UsernameCheck, err := regexp.Compile(`^[a-z0-9._]{3,25}$`)
 	if err != nil {
 		return "", false, err
 	}
 
-	return CleanUsername, EmailCheck.MatchString(CleanUsername), nil
+	return CleanUsername, UsernameCheck.MatchString(CleanUsername), nil
 }
 
-func validarSenha(senha string) (bool, error) {
-	EmailCheck, err := regexp.Compile(`^[a-z]+$`)
-	if err != nil {
-		return false, err
+func validarSenha(password string) (error) {
+	if len(password) < 8 || len(password) > 72 {
+		return ErrInvalidPassword
 	}
-
-	return EmailCheck.MatchString(senha), nil
+	return nil
 }
 
 func ValidarCadastro(input types.RegisterInput) (types.RegisterInput, error) {
-	CleanEmail, EmailChecked, err := validarEmail(input.Email)
+	CleanEmail, err := validarEmail(input.Email)
 	if err != nil {
-		return types.RegisterInput{}, err
-	} else if !EmailChecked {
 		return types.RegisterInput{}, ErrInvalidEmail
 	}
 
@@ -52,11 +66,8 @@ func ValidarCadastro(input types.RegisterInput) (types.RegisterInput, error) {
 		return types.RegisterInput{}, ErrInvalidUsername
 	}
 
-	PasswordChecked, err := validarSenha(input.Password)
-	if err != nil {
+	if err := validarSenha(input.Password); err != nil {
 		return types.RegisterInput{}, err
-	} else if !PasswordChecked {
-		return types.RegisterInput{}, ErrInvalidPassword
 	}
 
 	return types.RegisterInput{
@@ -67,5 +78,17 @@ func ValidarCadastro(input types.RegisterInput) (types.RegisterInput, error) {
 }
 
 func ValidarLogin(input types.LoginInput) error {
-	return nil
+	CleanEmail, err := validarEmail(input.Email)
+	if err != nil {
+		return types.RegisterInput{}, ErrInvalidEmail
+	}
+
+	if err := validarSenha(input.Password); err != nil {
+		return types.RegisterInput{}, err
+	}
+
+	return types.LoginInput{
+		Email:    CleanEmail,
+		Password: input.Password,
+	}, nil
 }
