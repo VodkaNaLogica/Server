@@ -4,9 +4,12 @@ import (
 	server "Server"
 	"Server/internal/config"
 	"Server/internal/router"
+	"Server/pkg/database"
+	"context"
 	"log"
 	"net"
 	"net/http"
+	"time"
 )
 
 func IPdeSaida() (net.IP, error) {
@@ -22,15 +25,26 @@ func IPdeSaida() (net.IP, error) {
 func main() {
 	server.SetEnvs() // Temporario
 
-	mux := http.NewServeMux()
-
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatal("ERRO: ", err)
 	}
 
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		5*time.Second,
+	)
+	defer cancel()
+
+	db, err := database.Connect(ctx, cfg.DatabaseURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	mux := http.NewServeMux()
+
 	router.Register(mux)
-	
 
 	server := &http.Server{
 		Addr:    ":" + cfg.Port,

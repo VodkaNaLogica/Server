@@ -2,10 +2,10 @@ package validator
 
 import (
 	"Server/internal/types"
-	"strings"
-	"net/mail"
 	"net"
+	"net/mail"
 	"regexp"
+	"strings"
 )
 
 func validarEmail(email string) (string, error) {
@@ -24,7 +24,7 @@ func validarEmail(email string) (string, error) {
 	dominio := parts[1]
 
 	if !strings.Contains(CleanEmail, ".") {
-		return "", ErrInvalidEmail 
+		return "", ErrInvalidEmail
 	}
 
 	mxRecords, err := net.LookupMX(dominio)
@@ -46,7 +46,7 @@ func validarUsername(username string) (string, bool, error) {
 	return CleanUsername, UsernameCheck.MatchString(CleanUsername), nil
 }
 
-func validarSenha(password string) (error) {
+func validarSenha(password string) error {
 	if len(password) < 8 || len(password) > 72 {
 		return ErrInvalidPassword
 	}
@@ -77,14 +77,14 @@ func ValidarCadastro(input types.RegisterInput) (types.RegisterInput, error) {
 	}, nil
 }
 
-func ValidarLogin(input types.LoginInput) error {
+func ValidarLogin(input types.LoginInput) (types.LoginInput, error) {
 	CleanEmail, err := validarEmail(input.Email)
 	if err != nil {
-		return types.RegisterInput{}, ErrInvalidEmail
+		return types.LoginInput{}, ErrInvalidEmail
 	}
 
 	if err := validarSenha(input.Password); err != nil {
-		return types.RegisterInput{}, err
+		return types.LoginInput{}, err
 	}
 
 	return types.LoginInput{
