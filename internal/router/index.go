@@ -1,8 +1,11 @@
 package router
 
-import "net/http"
+import (
+	"Server/internal/handler"
+	"net/http"
+)
 
-func Register(mux *http.ServeMux) {
-	registerHealth(mux)
-	registerAuth(mux)
+func Register(mux *http.ServeMux, handler *handler.AuthHandler) {
+	HealthRegister(mux)
+	AuthRegister(mux, handler)
 }

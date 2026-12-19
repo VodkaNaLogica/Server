@@ -5,6 +5,6 @@ import (
 	"net/http"
 )
 
-func registerHealth(mux *http.ServeMux) {
+func HealthRegister(mux *http.ServeMux) {
 	mux.HandleFunc("GET /health", handler.Health)
 }

@@ -1,17 +1,27 @@
 package handler
 
 import (
+	"Server/internal/model"
 	"Server/internal/repository"
 	"Server/internal/service"
-	"Server/internal/types"
 	"Server/internal/validator"
 	"encoding/json"
 	"errors"
 	"net/http"
 )
 
-func Register(w http.ResponseWriter, r *http.Request) {
-	var input types.RegisterInput
+type AuthHandler struct {
+	service *service.AuthService
+}
+
+func NewAuthHandler(service *service.AuthService) *AuthHandler {
+	return &AuthHandler{service: service}
+}
+
+func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	var input model.RegisterInput
 
 	err := json.NewDecoder(r.Body).Decode(&input)
 	if err != nil {
@@ -19,7 +29,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = service.Register(input)
+	err = h.service.Register(ctx, input)
 	if err != nil {
 		switch {
 		case errors.Is(err, repository.ErrUserNotFound):
@@ -52,8 +62,10 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Cadastro realizado com sucesso"))
 }
 
-func Login(w http.ResponseWriter, r *http.Request) {
-	var input types.LoginInput
+func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	var input model.LoginInput
 
 	err := json.NewDecoder(r.Body).Decode(&input)
 	if err != nil {
@@ -61,7 +73,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = service.Login(input)
+	err = h.service.Login(ctx, input)
 	if err != nil {
 
 		return

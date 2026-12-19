@@ -1,9 +1,11 @@
 package main
 
 import (
-	server "Server"
 	"Server/internal/config"
+	"Server/internal/handler"
+	"Server/internal/repository"
 	"Server/internal/router"
+	"Server/internal/service"
 	"Server/pkg/database"
 	"context"
 	"log"
@@ -23,8 +25,6 @@ func IPdeSaida() (net.IP, error) {
 }
 
 func main() {
-	server.SetEnvs() // Temporario
-
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatal("ERRO: ", err)
@@ -42,9 +42,15 @@ func main() {
 	}
 	defer db.Close()
 
+	repository := repository.NewAuthRepository(db)
+
+	service := service.NewAuthService(repository)
+
+	handler := handler.NewAuthHandler(service)
+
 	mux := http.NewServeMux()
 
-	router.Register(mux)
+	router.Register(mux, handler)
 
 	server := &http.Server{
 		Addr:    ":" + cfg.Port,
