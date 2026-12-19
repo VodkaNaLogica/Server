@@ -10,15 +10,15 @@ import (
 	"net/http"
 )
 
-type AuthHandler struct {
-	service *service.AuthService
+type Handler struct {
+	service *service.Service
 }
 
-func NewAuthHandler(service *service.AuthService) *AuthHandler {
-	return &AuthHandler{service: service}
+func NewHandler(service *service.Service) *Handler {
+	return &Handler{service: service}
 }
 
-func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	var input model.RegisterInput
@@ -62,7 +62,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Cadastro realizado com sucesso"))
 }
 
-func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	var input model.LoginInput

@@ -9,15 +9,15 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-type AuthRepository struct {
+type Repository struct {
 	db *sql.DB
 }
 
-func NewAuthRepository(db *sql.DB) *AuthRepository {
-	return &AuthRepository{db: db}
+func NewRepository(db *sql.DB) *Repository {
+	return &Repository{db: db}
 }
 
-func (r *AuthRepository) Create(ctx context.Context, user model.CreateUserParams) error {
+func (r *Repository) Create(ctx context.Context, user model.CreateUserParams) error {
 
 	query := `INSERT INTO users (email, username, password_hash) VALUES ($1, $2, $3)`
 
@@ -47,26 +47,62 @@ func (r *AuthRepository) Create(ctx context.Context, user model.CreateUserParams
 	return nil
 }
 
-func (r *AuthRepository) FindByID() {
+func (r *Repository) FindByID() {
 
 }
 
-func (r *AuthRepository) FindByEmail(ctx context.Context, email string) error {
+func (r *Repository) FindByEmail(ctx context.Context, email string) (*model.User, error) {
 
-	// query := `SELECT id, username, email, password_hash, created_at FROM users WHERE email = $1;`
-	return nil
+	query := `SELECT id, username, email, password_hash, created_at FROM users WHERE email = $1;`
+
+	user := &model.User{}
+
+	err := r.db.QueryRowContext(
+		ctx,
+		query,
+		email,
+	).Scan(
+		&user.ID,
+		&user.Username,
+		&user.Email,
+		&user.PasswordHash,
+		&user.CreateAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
 }
 
-func (r *AuthRepository) FindByUsername(ctx context.Context, username string) {
+func (r *Repository) FindByUsername(ctx context.Context, username string) (*model.User, error) {
 
-	// query := `SELECT id, username, email, password_hash, created_at FROM users WHERE username = $1;`
+	query := `SELECT id, username, email, password_hash, created_at FROM users WHERE LOWER(username) = LOWER($1);`
+
+	user := &model.User{}
+
+	err := r.db.QueryRowContext(
+		ctx,
+		query,
+		username,
+	).Scan(
+		&user.ID,
+		&user.Username,
+		&user.Email,
+		&user.PasswordHash,
+		&user.CreateAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}
+
+func (r *Repository) Update() {
 
 }
 
-func (r *AuthRepository) Update() {
-
-}
-
-func (r *AuthRepository) Delete() {
+func (r *Repository) Delete() {
 
 }

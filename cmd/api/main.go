@@ -42,11 +42,11 @@ func main() {
 	}
 	defer db.Close()
 
-	repository := repository.NewAuthRepository(db)
+	repository := repository.NewRepository(db)
 
-	service := service.NewAuthService(repository)
+	service := service.NewService(repository)
 
-	handler := handler.NewAuthHandler(service)
+	handler := handler.NewHandler(service)
 
 	mux := http.NewServeMux()
 

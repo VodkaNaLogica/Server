@@ -8,15 +8,15 @@ import (
 	"context"
 )
 
-type AuthService struct {
-	repository *repository.AuthRepository
+type Service struct {
+	repository *repository.Repository
 }
 
-func NewAuthService(repository *repository.AuthRepository) *AuthService {
-	return &AuthService{repository: repository}
+func NewService(repository *repository.Repository) *Service {
+	return &Service{repository: repository}
 }
 
-func (s *AuthService) Register(ctx context.Context, input model.RegisterInput) error {
+func (s *Service) Register(ctx context.Context, input model.RegisterInput) error {
 	CleanEmail, err := validator.ValidarEmail(input.Email)
 	if err != nil {
 		return err
@@ -42,14 +42,6 @@ func (s *AuthService) Register(ctx context.Context, input model.RegisterInput) e
 		PasswordHash: PasswordHash,
 	}
 
-	if err := s.repository.FindByEmail(ctx, user.PasswordHash); err != nil {
-
-	}
-
-	// if err := s.repository.FindByUsername(); err != nil {
-
-	// }
-
 	if err := s.repository.Create(ctx, user); err != nil {
 		return err
 	}
@@ -57,7 +49,7 @@ func (s *AuthService) Register(ctx context.Context, input model.RegisterInput) e
 	return nil
 }
 
-func (s *AuthService) Login(ctx context.Context, input model.LoginInput) error {
+func (s *Service) Login(ctx context.Context, input model.LoginInput) error {
 	CleanEmail, err := validator.ValidarEmail(input.Email)
 	if err != nil {
 		return err
