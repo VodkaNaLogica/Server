@@ -31,7 +31,7 @@ func (s *Service) Register(ctx context.Context, input model.RegisterInput) error
 		return err
 	}
 
-	PasswordHash, err := utils.GenerateHash(input.Password)
+	PasswordHash, err := utils.HashPassword(input.Password)
 	if err != nil {
 		return err
 	}
