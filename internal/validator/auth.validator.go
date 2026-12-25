@@ -37,7 +37,7 @@ func ValidarEmail(email string) (string, error) {
 func ValidarUsername(username string) (string, error) {
 	CleanUsername := strings.TrimSpace(username)
 
-	UsernameCheck, err := regexp.Compile(`^[a-z0-9._]{3,25}$`)
+	UsernameCheck, err := regexp.Compile(`^[A-Za-z0-9._]{3,25}$`)
 	if err != nil {
 		return "", err
 	}

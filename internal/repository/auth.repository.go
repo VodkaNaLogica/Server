@@ -21,13 +21,13 @@ func (r *Repository) Create(ctx context.Context, user model.CreateUserParams) er
 
 	query := `INSERT INTO users (email, username, password_hash) VALUES ($1, $2, $3)`
 
-	err := r.db.QueryRowContext(
+	_, err := r.db.ExecContext(
 		ctx,
 		query,
 		user.Email,
 		user.Username,
 		user.PasswordHash,
-	).Scan()
+	)
 	if err != nil {
 		var pgErr *pgconn.PgError
 
