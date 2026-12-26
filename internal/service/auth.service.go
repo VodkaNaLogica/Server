@@ -4,8 +4,9 @@ import (
 	"Server/internal/model"
 	"Server/internal/repository"
 	"Server/internal/validator"
-	"Server/pkg/utils"
+	"Server/pkg/utils/password"
 	"context"
+	"strings"
 )
 
 type Service struct {
@@ -31,7 +32,7 @@ func (s *Service) Register(ctx context.Context, input model.RegisterInput) error
 		return err
 	}
 
-	PasswordHash, err := utils.HashPassword(input.Password)
+	PasswordHash, err := password.HashPassword(input.Password)
 	if err != nil {
 		return err
 	}
@@ -50,18 +51,30 @@ func (s *Service) Register(ctx context.Context, input model.RegisterInput) error
 }
 
 func (s *Service) Login(ctx context.Context, input model.LoginInput) error {
-	CleanEmail, err := validator.ValidarEmail(input.Email)
-	if err != nil {
-		return err
+
+	var CleanIdentifier string
+
+	if strings.Contains(input.Identifier, "@") {
+		result, err := validator.ValidarEmail(input.Identifier)
+		if err != nil {
+			return err
+		}
+		CleanIdentifier = result
+	} else {
+		result, err := validator.ValidarUsername(input.Identifier)
+		if err != nil {
+			return err
+		}
+		CleanIdentifier = result
 	}
 
 	if err := validator.ValidarSenha(input.Password); err != nil {
 		return err
 	}
 
-	input = model.LoginInput{
-		Email:    CleanEmail,
-		Password: input.Password,
+	user := model.LoginInput{
+		Identifier: CleanIdentifier,
+		Password:   input.Password,
 	}
 
 	return nil

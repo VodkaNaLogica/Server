@@ -1,4 +1,4 @@
-package utils
+package password
 
 import (
 	"crypto/rand"
@@ -89,7 +89,7 @@ func CheckPassword(password string, storedCompleteHash string) error {
 	derivateHash := deriveHash(password, recoveredSalt, recoveredTime, recoveredMemory, recoveredThreads)
 
 	if subtle.ConstantTimeCompare(derivateHash, recoveredHash) != 1 {
-		return errors.New("Senha incorreta")
+		return ErrIncorrectPassword
 	}
 
 	return nil

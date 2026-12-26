@@ -15,8 +15,8 @@ type CreateUserParams struct {
 }
 
 type LoginInput struct {
-	Email    string
-	Password string
+	Identifier string
+	Password   string
 }
 
 type User struct {

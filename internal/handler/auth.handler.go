@@ -5,6 +5,7 @@ import (
 	"Server/internal/repository"
 	"Server/internal/service"
 	"Server/internal/validator"
+	"Server/pkg/utils/password"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -32,9 +33,6 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	err = h.service.Register(ctx, input)
 	if err != nil {
 		switch {
-		case errors.Is(err, repository.ErrUserNotFound):
-			http.Error(w, "Usuario não encontrado", http.StatusNotFound)
-
 		case errors.Is(err, repository.ErrEmailAlreadyExists):
 			http.Error(w, "Email já cadastrado", http.StatusConflict)
 
@@ -42,13 +40,13 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Username já cadastrado", http.StatusConflict)
 
 		case errors.Is(err, validator.ErrInvalidEmail):
-			http.Error(w, "Formato de email não suportado ou inválido", http.StatusBadRequest)
+			http.Error(w, "Formato de email não suportado ou inválido", http.StatusUnprocessableEntity)
 
 		case errors.Is(err, validator.ErrInvalidUsername):
-			http.Error(w, "Formato de username inválido", http.StatusBadRequest)
+			http.Error(w, "Formato de username inválido", http.StatusUnprocessableEntity)
 
 		case errors.Is(err, validator.ErrInvalidPassword):
-			http.Error(w, "Formato de senha inválido", http.StatusBadRequest)
+			http.Error(w, "Formato de senha inválido", http.StatusUnprocessableEntity)
 
 		default:
 			http.Error(w, "Erro interno", http.StatusInternalServerError)
@@ -75,6 +73,14 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	err = h.service.Login(ctx, input)
 	if err != nil {
+		switch {
+		case errors.Is(err, password.ErrIncorrectPassword):
+			http.Error(w, "Usuário ou senha incorreto", http.StatusUnauthorized)
+
+		default:
+			http.Error(w, "Erro interno", http.StatusInternalServerError)
+
+		}
 
 		return
 	}
