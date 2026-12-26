@@ -69,7 +69,7 @@ func (r *Repository) FindByEmail(ctx context.Context, email string) (*model.User
 		&user.CreateAt,
 	)
 	if err != nil {
-		return nil, err
+		return nil, ErrUserNotFound
 	}
 
 	return user, nil
@@ -93,7 +93,7 @@ func (r *Repository) FindByUsername(ctx context.Context, username string) (*mode
 		&user.CreateAt,
 	)
 	if err != nil {
-		return nil, err
+		return nil, ErrUserNotFound
 	}
 
 	return user, nil

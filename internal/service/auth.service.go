@@ -50,34 +50,52 @@ func (s *Service) Register(ctx context.Context, input model.RegisterInput) error
 	return nil
 }
 
-func (s *Service) Login(ctx context.Context, input model.LoginInput) error {
+func (s *Service) Login(ctx context.Context, input model.LoginInput) (*model.LoginOutput, error) {
 
+	isEmail := strings.Contains(input.Identifier, "@")
 	var CleanIdentifier string
 
-	if strings.Contains(input.Identifier, "@") {
+	if isEmail {
 		result, err := validator.ValidarEmail(input.Identifier)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		CleanIdentifier = result
 	} else {
 		result, err := validator.ValidarUsername(input.Identifier)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		CleanIdentifier = result
 	}
 
 	if err := validator.ValidarSenha(input.Password); err != nil {
-		return err
+		return nil, err
 	}
 
-	user := model.LoginInput{
-		Identifier: CleanIdentifier,
-		Password:   input.Password,
+	var user *model.User
+	var err error
+
+	if isEmail {
+		user, err = s.repository.FindByEmail(ctx, CleanIdentifier)
+	} else {
+		user, err = s.repository.FindByUsername(ctx, CleanIdentifier)
 	}
 
-	return nil
+	if err != nil {
+		return nil, err
+	}
+
+	if err := password.CheckPassword(input.Password, user.PasswordHash); err != nil {
+		return nil, err
+	}
+
+	return &model.LoginOutput{
+		ID:       user.ID,
+		Email:    user.Email,
+		Username: user.Username,
+		CreateAt: user.CreateAt,
+	}, nil
 }
 
 // func TokenLogin(input TokenLoginInput) {}

@@ -19,6 +19,13 @@ type LoginInput struct {
 	Password   string
 }
 
+type LoginOutput struct {
+	ID       int64
+	Username string
+	Email    string
+	CreateAt time.Time
+}
+
 type User struct {
 	ID           int64
 	Username     string
