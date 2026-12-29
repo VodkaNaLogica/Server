@@ -7,6 +7,11 @@ import (
 	"strings"
 )
 
+const (
+	minPasswordBytes = 8
+	maxPasswordBytes = 72
+)
+
 func ValidarEmail(email string) (string, error) {
 	CleanEmail := strings.ToLower(strings.TrimSpace(email))
 
@@ -50,7 +55,7 @@ func ValidarUsername(username string) (string, error) {
 }
 
 func ValidarSenha(password string) error {
-	if len(password) < 8 || len(password) > 72 {
+	if len(password) < minPasswordBytes || len(password) > maxPasswordBytes {
 		return ErrInvalidPassword
 	}
 	return nil

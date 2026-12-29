@@ -20,6 +20,19 @@ const (
 	saltLength           = 16
 )
 
+// TODO: Implementar NeedsRehash() no futuro, quando aumentarmos as constantes do Argon2id.
+//
+// Por quê? Como não armazenamos a senha pura, o único momento para migrar usuários
+// antigos para parâmetros mais fortes (ex: subir memória de 19MB para 64MB) é no login.
+//
+// Passo a passo para quando for implementar:
+// 1. Em validateArgon2Params(): trocar a igualdade estrita (==) por intervalos seguros (min/max),
+//    senão usuários antigos serão bloqueados antes de conseguirem atualizar o hash.
+// 2. Criar NeedsRehash(storedHash): comparar os parâmetros (time, memory, threads) salvos na
+//    string do banco com as constantes atuais do pacote.
+// 3. No handler de login: logo após CheckPassword() retornar sucesso, se NeedsRehash() for true,
+//    gerar um novo hash com HashPassword(plainPassword) e atualizar silenciosamente no banco.
+
 func HashPassword(password string) (string, error) {
 
 	saltBytes, err := generateSalt()
@@ -38,11 +51,11 @@ func HashPassword(password string) (string, error) {
 func CheckPassword(password string, storedCompleteHash string) error {
 	parts := strings.Split(storedCompleteHash, "$")
 	if len(parts) != 6 {
-		return errors.New("Invalid password hash")
+		return errors.New("formato de hash inválido")
 	}
 
 	if parts[0] != "argon2id" {
-		return errors.New("Invalid password hash")
+		return errors.New("formato de hash inválido")
 	}
 
 	convertedTime, err := strconv.ParseUint(parts[1], 10, 32)
